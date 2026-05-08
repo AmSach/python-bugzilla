@@ -444,7 +444,10 @@ class Bugzilla(object):
     def _set_bz_version(self, version):
         self._cache.version_raw = version
         try:
-            major, minor = [int(i) for i in version.split(".")[0:2]]
+            # Strip trailing non-numeric suffixes (e.g., "5.2+" -> "5.2", "5.2.1-RC1" -> "5.2.1")
+            import re
+            version_clean = re.sub(r'[^0-9.]', '', version.split('-')[0])
+            major, minor = [int(i) for i in version_clean.split(".")[0:2]]
         except Exception:
             log.debug("version doesn't match expected format X.Y.Z, "
                     "assuming 5.0", exc_info=True)
