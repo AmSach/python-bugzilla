@@ -444,13 +444,14 @@ class Bugzilla(object):
     def _set_bz_version(self, version):
         self._cache.version_raw = version
         try:
-            major, minor = [int(i) for i in version.split(".")[0:2]]
+            parts = version.split(".")[0:2]
+            major = int(''.join(filter(str.isdigit, parts[0])))
+            minor = int(''.join(filter(str.isdigit, parts[1]))) if len(parts) > 1 else 0
+            self._cache.version_parsed = (major, minor)
         except Exception:
             log.debug("version doesn't match expected format X.Y.Z, "
                     "assuming 5.0", exc_info=True)
-            major = 5
-            minor = 0
-        self._cache.version_parsed = (major, minor)
+            self._cache.version_parsed = (5, 0)
 
     def _get_backend_class(self, url):  # pragma: no cover
         # This is a hook for the test suite to do some mock hackery
